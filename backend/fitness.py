@@ -1,0 +1,1 @@
+# to caclulcate the heuristic value (tt penalty/fitness)
