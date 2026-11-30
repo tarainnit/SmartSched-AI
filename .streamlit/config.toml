@@ -1,3 +1,5 @@
+[client]
+toolbarMode = "minimal"
 
 [theme]
 base = "light"
@@ -6,3 +8,4 @@ backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F3F5F7"
 textColor = "#252B32"
 font = "sans serif"
+baseRadius = "small"

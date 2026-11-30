@@ -1,1 +1,4 @@
 room_id,room_name,capacity
+R01,Room 101,6
+R02,Room 102,5
+R03,Room 103,4
