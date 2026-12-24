@@ -1,7 +1,5 @@
 # SmartSched AI
 
-# SmartSched AI
-
 **AI-Based Examination Timetable Generator Using Steepest-Ascent Hill Climbing**
 
 SmartSched AI is our AI Theory project. It takes student registrations, subjects, rooms and time slots from CSV files and builds an exam timetable. It starts with a valid timetable and then improves it using steepest-ascent hill climbing, a local search algorithm.
