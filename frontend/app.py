@@ -1,3 +1,4 @@
+import html
 import sys
 from pathlib import Path
 
@@ -12,23 +13,167 @@ st.set_page_config(page_title="SmartSched AI", layout="wide")
 
 st.markdown("""
 <style>
+:root {
+    --ink: #1F2933;
+    --navy: #234E70;
+    --wash: #F3F5F7;
+    --rule: #D5DAE0;
+    --tint: #E6EEF5;
+    --muted: #5B6670;
+}
+
 [data-testid="stMainBlockContainer"] {
-    max-width: 1100px;
-    padding: 2rem 2rem 3rem 2rem;
+    max-width: 1120px;
+    padding: 4.5rem 2rem 3rem 2rem;
 }
-h1 { font-size: 1.7rem !important; font-weight: 700 !important; color: #234E70; }
-h2, h3 { font-size: 1.15rem !important; font-weight: 700 !important; }
-.site-title {
-    border-bottom: 2px solid #234E70;
-    padding-bottom: 0.6rem;
-    margin-bottom: 1.5rem;
+
+h1, h2, h3 {
+    font-family: Georgia, "Times New Roman", serif !important;
+    color: var(--ink);
+    letter-spacing: 0 !important;
 }
-.site-title .name { font-size: 1.5rem; font-weight: 700; color: #234E70; }
-.site-title .sub { font-size: 0.9rem; color: #5B6670; }
+h1 { font-size: 2rem !important; font-weight: 700 !important; }
+h2 { font-size: 1.45rem !important; font-weight: 700 !important; }
+h3 { font-size: 1.1rem !important; font-weight: 700 !important; }
+
+.sitebar {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.7rem;
+    margin-bottom: 2rem;
+}
+.sitebar .name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+.sitebar .tag { font-size: 0.85rem; color: var(--muted); }
+
+.hero-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3rem;
+    line-height: 1.08;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0.2rem 0 1.1rem 0;
+}
+.hero-lede {
+    font-size: 1.1rem;
+    line-height: 1.55;
+    max-width: 33rem;
+    margin: 0 0 0.8rem 0;
+}
+.hero-note {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    max-width: 33rem;
+    color: var(--muted);
+    margin: 0 0 1.4rem 0;
+}
+
+.tt-wrap { overflow-x: auto; }
+table.tt {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin: 0;
+}
+table.tt th, table.tt td {
+    border: 1px solid var(--rule) !important;
+    padding: 0.55rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+    background: #FFFFFF;
+}
+table.tt th {
+    background: var(--wash);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+table.tt th.rowhead { width: 6.5rem; }
+table.tt td { height: 5.4rem; }
+table.tt td.filled {
+    background: var(--tint);
+    border-left: 3px solid var(--navy) !important;
+}
+table.tt td.none { background: var(--wash); }
+.sid { font-weight: 700; font-size: 0.98rem; }
+.sname { font-size: 0.82rem; color: var(--muted); line-height: 1.3; }
+.smeta { font-size: 0.82rem; margin-top: 0.35rem; }
+
+table.mini { min-width: 0; }
+table.mini td {
+    height: 2.5rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 0.4rem 0.6rem;
+}
+table.mini th { font-size: 0.82rem; padding: 0.4rem 0.6rem; }
+
+ol.steps { list-style: none; padding: 0 !important; margin: 0 !important; counter-reset: step; }
+ol.steps li {
+    margin: 0 !important;
+    padding-left: 0 !important;
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--rule);
+    max-width: 46rem;
+}
+ol.steps li:last-child { border-bottom: 1px solid var(--rule); }
+ol.steps li::before {
+    content: counter(step);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--navy);
+}
+ol.steps b { display: block; margin-bottom: 0.15rem; }
+ol.steps span { color: var(--muted); font-size: 0.95rem; }
+
+table.plain {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 640px;
+}
+table.plain th, table.plain td {
+    border: none !important;
+    border-bottom: 1px solid var(--rule) !important;
+    padding: 0.5rem 0.7rem 0.5rem 0;
+    text-align: left;
+    background: transparent;
+}
+table.plain th { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+table.plain td.num, table.plain th.num { text-align: right; width: 6rem; }
+table.plain tr.gap td { border-bottom: 2px solid var(--ink) !important; }
+
+.section-gap { margin-top: 2.6rem; }
 .stButton > button, .stDownloadButton > button { border-radius: 3px; }
 footer { visibility: hidden; }
+@media (max-width: 640px) {
+    [data-testid="stMainBlockContainer"] { padding: 4.5rem 1rem 2rem 1rem; }
+    .sitebar { flex-wrap: wrap; gap: 0.2rem 1rem; }
+    .sitebar .name { white-space: nowrap; }
+    .hero-title { font-size: 2.1rem; }
+    .hero-lede { font-size: 1rem; }
+    table.mini th, table.mini td {
+        padding: 0.3rem 0.25rem;
+        font-size: 0.72rem;
+        white-space: nowrap;
+    }
+    table.mini th.rowhead { width: 4.6rem; }
+}
 </style>
 """, unsafe_allow_html=True)
+
+
+def esc(value):
+    return html.escape(str(value))
 
 
 # ==================================================
@@ -125,52 +270,147 @@ def validate_data(registrations, subjects, rooms, slots):
 
 
 # ==================================================
+# TIMETABLE GRID (days across, sessions down)
+# ==================================================
+
+def slot_layout(slots):
+    days = list(dict.fromkeys(slots["day"]))
+    sessions = list(dict.fromkeys(slots["session"]))
+    valid = set(zip(slots["day"], slots["session"]))
+    return days, sessions, valid
+
+
+def timetable_grid(timetable, slots):
+    """HTML grid of the timetable. One cell per slot, empty if nothing is set."""
+    days, sessions, valid = slot_layout(slots)
+
+    placed = {}
+    for _, row in timetable.iterrows():
+        placed.setdefault((row["day"], row["session"]), []).append(row)
+
+    head = "".join(f"<th>{esc(d)}</th>" for d in days)
+    body = ""
+    for session in sessions:
+        body += f'<tr><th class="rowhead">{esc(session)}</th>'
+        for day in days:
+            if (day, session) not in valid:
+                body += '<td class="none"></td>'
+            elif (day, session) in placed:
+                inner = ""
+                for r in placed[(day, session)]:
+                    inner += (
+                        f'<div class="sid">{esc(r["subject_id"])}</div>'
+                        f'<div class="sname">{esc(r["subject_name"])}</div>'
+                        f'<div class="smeta">{esc(r["room_name"])}, '
+                        f'{esc(r["enrolment"])} students</div>'
+                    )
+                body += f'<td class="filled">{inner}</td>'
+            else:
+                body += "<td></td>"
+        body += "</tr>"
+
+    return (
+        '<div class="tt-wrap"><table class="tt">'
+        f'<tr><th class="rowhead"></th>{head}</tr>{body}</table></div>'
+    )
+
+
+def slot_grid(slots):
+    """Small grid showing the slot numbers of a dataset (no exams placed)."""
+    days, sessions, valid = slot_layout(slots)
+    numbers = {(r["day"], r["session"]): r["slot_id"] for _, r in slots.iterrows()}
+
+    head = "".join(f"<th>{esc(d[:3])}</th>" for d in days)
+    body = ""
+    for session in sessions:
+        body += f'<tr><th class="rowhead">{esc(session)}</th>'
+        for day in days:
+            label = f"Slot {numbers[(day, session)]}" if (day, session) in valid else ""
+            body += f"<td>{esc(label)}</td>"
+        body += "</tr>"
+
+    return (
+        '<div class="tt-wrap"><table class="tt mini">'
+        f'<tr><th class="rowhead"></th>{head}</tr>{body}</table></div>'
+    )
+
+
+# ==================================================
 # PAGES
 # ==================================================
 
 def home_page():
-    st.title("Examination Timetable Generator")
-    st.write(
-        "SmartSched AI is a prototype that builds an examination timetable "
-        "from student registrations, subjects, rooms and available time slots. "
-        "It uses Steepest-Ascent Hill Climbing, a local search algorithm, "
-        "to improve the timetable."
-    )
-    st.write(
-        "The algorithm improves the timetable according to a penalty score. "
-        "It does not guarantee the best possible timetable."
-    )
+    left, right = st.columns([5, 4], gap="large", vertical_alignment="center")
 
-    st.subheader("How to use")
-    st.markdown(
-        "1. Open the **Dataset** page.\n"
-        "2. Use the sample dataset or upload your own four CSV files.\n"
-        "3. Check the preview and the validation result.\n"
-        "4. Click **Generate timetable**.\n"
-        "5. View and download the result on the **Timetable** page."
-    )
-
-    st.subheader("Scheduling rules")
-    left, right = st.columns(2)
     with left:
         st.markdown(
-            "**Must be satisfied**\n"
-            "- A student has no two exams in the same slot.\n"
-            "- A room hosts only one exam per slot.\n"
-            "- The room is large enough for the registered students.\n"
+            '<div class="hero-title">Exam timetables without clashes</div>'
+            '<p class="hero-lede">Give SmartSched the registrations, subjects, '
+            "rooms and time slots. It builds a valid timetable first, then "
+            "improves it with a local search algorithm.</p>"
+            '<p class="hero-note">The algorithm is steepest-ascent hill climbing. '
+            "It lowers a penalty score, but it can stop at a local optimum, so "
+            "the result is an improvement, not a guaranteed best.</p>",
+            unsafe_allow_html=True,
+        )
+        if st.button("Open the dataset page", type="primary"):
+            st.switch_page(dataset_pg)
+
+    with right:
+        st.markdown(slot_grid(get_sample_data()[3]), unsafe_allow_html=True)
+        st.caption(
+            "The ten slots of the sample dataset. Every subject is placed "
+            "in one slot and one room."
+        )
+
+    st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
+    st.header("How it works")
+    st.markdown(
+        '<ol class="steps">'
+        "<li><div><b>Add your data</b>"
+        "<span>Use the sample dataset, or upload registrations, subjects, "
+        "rooms and slots as CSV files.</span></div></li>"
+        "<li><div><b>Check it</b>"
+        "<span>The dataset page reports missing columns, unknown subjects "
+        "and empty values before anything runs.</span></div></li>"
+        "<li><div><b>Generate</b>"
+        "<span>A valid starting timetable is built, then hill climbing "
+        "moves and swaps exams to lower the penalty.</span></div></li>"
+        "<li><div><b>Read and download</b>"
+        "<span>The result appears as a day-by-session grid, with scores "
+        "before and after. Download it as CSV.</span></div></li>"
+        "</ol>",
+        unsafe_allow_html=True,
+    )
+
+    st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
+    st.header("What a timetable must satisfy")
+    must, prefer = st.columns(2, gap="large")
+    with must:
+        st.subheader("Required")
+        st.markdown(
+            "- No student has two exams in the same slot.\n"
+            "- No room hosts two exams in the same slot.\n"
+            "- Every room is large enough for the students registered.\n"
             "- Every subject is scheduled exactly once."
         )
-    with right:
+        st.caption("A timetable that breaks any of these is never shown as a result.")
+    with prefer:
+        st.subheader("Preferred")
         st.markdown(
-            "**Preferred where possible**\n"
-            "- Fewer gaps between a student's exams.\n"
+            "- Few long gaps between a student's exams.\n"
             "- Exams spread across the available days.\n"
             "- No back-to-back sessions for a student."
         )
+        st.caption("These are scored as a penalty. Lower is better.")
 
 
 def dataset_page():
     st.title("Dataset")
+    st.write(
+        "Choose the data to schedule. The checks below run as soon as "
+        "all four tables are loaded."
+    )
 
     source = st.radio(
         "Data source",
@@ -181,17 +421,25 @@ def dataset_page():
     if source == "Use sample dataset":
         data = get_sample_data()
         st.caption(
-            "Sample data is simulated for demonstration. "
+            "The sample data is simulated for demonstration. "
             "It is not real college examination data."
         )
     else:
         left, right = st.columns(2)
         with left:
-            reg_file = st.file_uploader("registrations.csv", type=["csv"])
-            sub_file = st.file_uploader("subjects.csv", type=["csv"])
+            reg_file = st.file_uploader(
+                "registrations.csv (student_id, subject_id)", type=["csv"]
+            )
+            sub_file = st.file_uploader(
+                "subjects.csv (subject_id, subject_name)", type=["csv"]
+            )
         with right:
-            room_file = st.file_uploader("rooms.csv", type=["csv"])
-            slot_file = st.file_uploader("slots.csv", type=["csv"])
+            room_file = st.file_uploader(
+                "rooms.csv (room_id, room_name, capacity)", type=["csv"]
+            )
+            slot_file = st.file_uploader(
+                "slots.csv (slot_id, day, session)", type=["csv"]
+            )
 
         files = [reg_file, sub_file, room_file, slot_file]
         if not all(files):
@@ -207,32 +455,33 @@ def dataset_page():
 
     errors = validate_data(registrations, subjects, rooms, slots)
     if errors:
-        st.error("The dataset has problems:\n\n" + "\n".join(f"- {e}" for e in errors))
+        st.error("Fix these problems in your files:\n\n" + "\n".join(f"- {e}" for e in errors))
         return
 
-    st.success("Dataset passed the basic checks.")
+    st.success("All four tables passed the basic checks.")
 
-    st.subheader("Summary")
-    summary = pd.DataFrame({
-        "Item": ["Students", "Subjects", "Rooms", "Time slots"],
-        "Count": [
-            registrations["student_id"].nunique(),
-            len(subjects),
-            len(rooms),
-            len(slots),
-        ],
-    })
-    st.table(summary.set_index("Item"))
+    st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
+    st.header("What was loaded")
+    st.write(
+        f"{registrations['student_id'].nunique()} students, "
+        f"{len(subjects)} subjects, {len(rooms)} rooms and "
+        f"{len(slots)} time slots."
+    )
 
-    st.subheader("Preview")
+    clicked = st.button("Generate timetable", type="primary")
+    st.caption(
+        "This builds a valid starting timetable, then improves it. "
+        "It takes a moment."
+    )
+
+    st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
+    st.header("Preview")
     tabs = st.tabs(["Registrations", "Subjects", "Rooms", "Time slots"])
     for tab, df in zip(tabs, [registrations, subjects, rooms, slots]):
         with tab:
-            st.dataframe(df, hide_index=True)
+            st.dataframe(df, hide_index=True, height=260)
 
-    st.divider()
-
-    if st.button("Generate timetable", type="primary"):
+    if clicked:
         try:
             from backend.scheduler import generate_timetable
         except ImportError as error:
@@ -251,6 +500,7 @@ def dataset_page():
                 return
 
         st.session_state["timetable_results"] = results
+        st.session_state["timetable_slots"] = slots
 
         if results.get("status") == "success":
             st.switch_page(results_pg)
@@ -260,48 +510,93 @@ def dataset_page():
             )
 
 
+METRIC_NAMES = {
+    "student_conflicts": "Student clashes",
+    "room_conflicts": "Room clashes",
+    "capacity_violations": "Room capacity violations",
+    "unscheduled_subjects": "Unscheduled subjects",
+    "soft_penalty": "Soft penalty",
+}
+HARD_KEYS = [
+    "student_conflicts", "room_conflicts",
+    "capacity_violations", "unscheduled_subjects",
+]
+
+
+def metrics_table(initial, final):
+    keys = [k for k in METRIC_NAMES if k in initial or k in final]
+    keys += [k for k in list(initial) + list(final) if k not in METRIC_NAMES]
+    keys = list(dict.fromkeys(keys))
+
+    rows = ""
+    for i, key in enumerate(keys):
+        name = METRIC_NAMES.get(key, key.replace("_", " ").capitalize())
+        last_hard = key == HARD_KEYS[-1]
+        css = ' class="gap"' if last_hard else ""
+        rows += (
+            f"<tr{css}><td>{esc(name)}</td>"
+            f'<td class="num">{esc(initial.get(key, "N/A"))}</td>'
+            f'<td class="num">{esc(final.get(key, "N/A"))}</td></tr>'
+        )
+    return (
+        '<table class="plain"><tr><th>Measure</th>'
+        '<th class="num">Initial</th><th class="num">Final</th></tr>'
+        f"{rows}</table>"
+    )
+
+
 def results_page():
     st.title("Timetable")
 
     results = st.session_state.get("timetable_results")
-    if results is None:
-        st.info("No timetable yet. Generate one from the Dataset page.")
+    slots = st.session_state.get("timetable_slots")
+    if results is None or slots is None:
+        st.info("No timetable yet. Load a dataset and generate one from the Dataset page.")
         return
 
     if results.get("status") != "success":
         st.error(results.get("message", "A valid timetable could not be generated."))
         return
 
-    final_timetable = results.get("final_timetable")
-    initial_timetable = results.get("initial_timetable")
-
-    st.subheader("Final timetable")
-    if final_timetable is not None:
-        st.dataframe(final_timetable, hide_index=True)
-        st.download_button(
-            "Download as CSV",
-            data=final_timetable.to_csv(index=False).encode("utf-8"),
-            file_name="smartsched_timetable.csv",
-            mime="text/csv",
-        )
-
-    st.subheader("Evaluation")
+    final_timetable = results["final_timetable"]
+    initial_timetable = results["initial_timetable"]
     initial_metrics = results.get("initial_metrics", {})
     final_metrics = results.get("final_metrics", {})
-    if initial_metrics or final_metrics:
-        names = list(dict.fromkeys(list(initial_metrics) + list(final_metrics)))
-        comparison = pd.DataFrame({
-            "Metric": [n.replace("_", " ").capitalize() for n in names],
-            "Initial": [initial_metrics.get(n, "N/A") for n in names],
-            "Final": [final_metrics.get(n, "N/A") for n in names],
-        })
-        st.table(comparison.set_index("Metric"))
-    else:
-        st.info("No evaluation metrics were returned by the backend.")
 
-    if initial_timetable is not None:
-        with st.expander("Initial timetable (before improvement)"):
-            st.dataframe(initial_timetable, hide_index=True)
+    hard_ok = all(final_metrics.get(k, 0) == 0 for k in HARD_KEYS)
+    if not hard_ok:
+        st.error("This timetable still breaks a required rule, so it is not valid.")
+    else:
+        sentence = f"{len(final_timetable)} subjects scheduled. All required rules are met."
+        before = initial_metrics.get("soft_penalty")
+        after = final_metrics.get("soft_penalty")
+        moves = results.get("moves_made")
+        if before is not None and after is not None:
+            sentence += f" The soft penalty went from {before} to {after}"
+            sentence += f" in {moves} moves." if moves is not None else "."
+        st.markdown(sentence)
+
+    st.markdown(timetable_grid(final_timetable, slots), unsafe_allow_html=True)
+    st.write("")
+    st.download_button(
+        "Download as CSV",
+        data=final_timetable.to_csv(index=False).encode("utf-8"),
+        file_name="smartsched_timetable.csv",
+        mime="text/csv",
+    )
+
+    st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
+    st.header("Before and after")
+    st.markdown(metrics_table(initial_metrics, final_metrics), unsafe_allow_html=True)
+    st.caption(
+        "The first four rows must be 0 for a timetable to count as valid. "
+        "The soft penalty is a score for comparing timetables, not a percentage."
+    )
+
+    with st.expander("Starting timetable, before improvement"):
+        st.markdown(timetable_grid(initial_timetable, slots), unsafe_allow_html=True)
+    with st.expander("Final timetable as a table"):
+        st.dataframe(final_timetable, hide_index=True)
 
 
 # ==================================================
@@ -309,20 +604,17 @@ def results_page():
 # ==================================================
 
 home_pg = st.Page(home_page, title="Home", default=True)
-dataset_pg = st.Page(dataset_page, title="Dataset")
-results_pg = st.Page(results_page, title="Timetable")
+dataset_pg = st.Page(dataset_page, title="Dataset", url_path="dataset")
+results_pg = st.Page(results_page, title="Timetable", url_path="timetable")
 
 current_page = st.navigation([home_pg, dataset_pg, results_pg], position="top")
 
 st.markdown(
-    '<div class="site-title">'
-    '<div class="name">SmartSched AI</div>'
-    '<div class="sub">AI-based examination timetable generator '
-    "using Steepest-Ascent Hill Climbing</div>"
-    "</div>",
+    '<div class="sitebar"><span class="name">SmartSched AI</span>'
+    '<span class="tag">Examination timetable generator</span></div>',
     unsafe_allow_html=True,
 )
 
 current_page.run()
 
-st.caption("SmartSched AI | Academic project prototype")
+st.caption("SmartSched AI, an academic project prototype.")
